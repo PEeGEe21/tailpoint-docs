@@ -407,6 +407,23 @@ Add CSV and Excel imports, authenticated inbound webhooks, email-to-task, and im
 
 Suggest cleaned titles, categories, priority, duplicates, assignee, or destination project. Suggestions must display reasons and confidence where useful, and require confirmation before routing or merging.
 
+## 2.9 Task Capture and Review Inbox (Optional AI)
+
+**First release:** Start with **Create tasks from this comment** in a Tailpoint project and one recurring Google Meet linked to a pilot project. Both submit to the same capture and extraction service. Review drafts in a project inbox, then create selected tasks, link a draft to existing work, or dismiss it. A meeting recap email links to the drafts from that meeting.
+
+**Capture contract:** Normalize source kind, stable source record ID, authorized project, source reference, author or speaker, occurrence time, and selected text or transcript. Use a delivery idempotency key to handle retries. Surface possible duplicate work during review and let the reviewer decide whether to link it.
+
+**Draft lifecycle:** A capture can produce zero or more drafts before any task exists. Each draft records its source excerpt or transcript timestamp and can suggest a title, description, owner, and due date. Leave ambiguous owners and dates unset. Use the linked project as the initial destination. Recheck project access, assignee membership, and task validation at approval. Commit each approval and its resulting task or task link together so repeated or concurrent clicks cannot create duplicate tasks.
+
+**Implementation order:**
+
+1. Add capture and draft persistence and permission-checked review endpoints. Reuse Universal Intake’s idempotency conventions, AI Assistance governance, and task validation. Apply existing source access and data lifecycle rules to captured text and drafts.
+2. Add comment capture and the project inbox. Verify that one comment can yield multiple drafts and that reviewers can approve, link, or dismiss each independently.
+3. Connect a pilot Google account, verify transcript-ready delivery and access, and route transcripts through the same service. Send the recap to the requesting user with a link to review.
+4. Revive the Dev Task Agent CLI and browser popup as capture clients. Add selected-page-text capture and a source link to the browser clipper. Extend capture to web and mobile quick-add, document selections, voice notes, forwarded email, messaging, and other meeting providers using the same contract.
+
+Structured API, SDK, and mapped form submissions continue to support direct task creation. Natural-language quick-add can prefill the task form for inline confirmation.
+
 ---
 
 # Phase 3: Automation and Execution Control
@@ -508,6 +525,8 @@ Draft an external update only from records explicitly marked client-visible. A h
 ## 4.8 Meeting Transcription and Meeting-to-Work (Optional AI)
 
 Upload or record audio, transcribe with timestamps, and suggest decisions/tasks/owners. Retain consent and deletion controls. Suggested records remain drafts and link to transcript timestamps when approved.
+
+External meeting transcripts feed the shared Task Capture and Review Inbox in Section 2.9. The linked meeting supplies the recap and source references for that review.
 
 ---
 
