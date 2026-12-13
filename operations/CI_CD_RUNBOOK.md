@@ -26,7 +26,7 @@ For rollback, use the hosting provider's rollback/redeploy function for the last
 ## Current validation commands
 
 - Frontend: `npm ci`, `npm run build`
-- Backend: `npm ci`, `npm run typecheck`, `npm run test:smoke -- --ci`, `npm run build`
+- Backend: `npm ci`, `npm run typecheck`, `npm run openapi:check`, `npm run test:smoke -- --ci`, meeting capture and review tests, `npm run build`
 - Admin: `npm ci`, advisory `npm run lint`, blocking `npm run typecheck`, `npm run build`
 
 Admin lint is temporarily advisory because the repository had 28 existing lint errors when CI was introduced. Remove `continue-on-error` from its workflow after that backlog is cleared.
@@ -39,7 +39,9 @@ Backend CI similarly uses isolated placeholder configuration so unit tests can i
 
 The backend deployment workflow validates AI release configuration before it calls the Render deploy hook. Configure these as GitHub `production` environment variables:
 
-- `AI_TEXT_PROVIDER` (`none` until the pilot, then `openai`)
+- `AI_PROVIDER` (`none`, `openai`, `huggingface`, or `ollama`). Existing `AI_TEXT_PROVIDER` settings are accepted when `AI_PROVIDER` is unset.
+- `AI_FALLBACK_PROVIDER` (`none` or `huggingface`)
+- `OLLAMA_BASE_URL` and `OLLAMA_TIMEOUT` when using Ollama
 - `AI_TRANSCRIPTION_PROVIDER` (`none` or `openai`)
 - `TRANSCRIPTION_ENABLED`
 - `OPENAI_AI_MODEL`
@@ -53,9 +55,11 @@ The backend deployment workflow validates AI release configuration before it cal
 
 Add `OPENAI_API_KEY` as a GitHub `production` environment secret. The workflow fails closed if an OpenAI provider is selected without it.
 
-For Hugging Face routed inference, set `AI_TEXT_PROVIDER=huggingface` and add `HF_TOKEN` as a GitHub `production` environment secret. Mirror both values in Render. Hosted Hugging Face inference includes only small monthly experimentation credits and becomes paid after those credits are exhausted; it is not an unlimited free production service.
+Add `HF_TOKEN` as a GitHub `production` environment secret and a Render service secret when Hugging Face is the primary or fallback provider.
 
-The deploy hook does not transfer these values to Render. Mirror the same variables and `OPENAI_API_KEY` in the Render backend service environment; Render is the runtime source of truth. Keep providers set to `none` until the pilot organization is ready.
+Render is the runtime source of truth. The deploy hook starts a build. Set the provider variables and credentials on the Render backend service as well. For hosted Ollama, use an `OLLAMA_BASE_URL` reachable from the backend and set `OLLAMA_AI_MODEL` to an installed model.
+
+Configure `RECALL_API_KEY` and `RECALL_REGION` on the Render backend service to enable meeting capture and automatic import. Recap email uses the backend's outbound SMTP configuration. The backend Docker command applies TypeORM migrations before starting the application. Deploy the backend first so the frontend's meeting controls have the required endpoints and schema.
 
 The frontend build receives a 4 GB Node heap and persists `.next/cache` between runs. Vercel's Git auto-deploy must be disabled if GitHub Actions is intended to be the production release gate; otherwise Vercel starts its own build immediately on every push, independently of CI.
 

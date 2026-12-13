@@ -422,6 +422,8 @@ Suggest cleaned titles, categories, priority, duplicates, assignee, or destinati
 3. Connect a pilot Google account, verify transcript-ready delivery and access, and route transcripts through the same service. Send the recap to the requesting user with a link to review.
 4. Revive the Dev Task Agent CLI and browser popup as capture clients. Add selected-page-text capture and a source link to the browser clipper. Extend capture to web and mobile quick-add, document selections, voice notes, forwarded email, messaging, and other meeting providers using the same contract.
 
+Investigate Jitsi Meet as another meeting source. Check which capture and transcription options are available for the target Jitsi deployment, then route its transcripts into the same project draft inbox and recap flow.
+
 Structured API, SDK, and mapped form submissions continue to support direct task creation. Natural-language quick-add can prefill the task form for inline confirmation.
 
 ---
